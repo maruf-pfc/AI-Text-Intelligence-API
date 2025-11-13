@@ -28,4 +28,51 @@ export class AiService {
 
     return { summary };
   }
+
+  async extract(text: string, fields: string[]) {
+    const prompt = `
+Extract the following fields from the text:
+
+Fields: ${fields.join(', ')}
+
+Text:
+${text}
+
+Return ONLY valid JSON with this exact shape:
+{
+  "data": {
+    "${fields.join('": "", "')}"
+  }
+}
+  `;
+
+    const response = await this.client.chat.completions.create({
+      model: 'llama-3.1-8b-instant',
+      messages: [
+        {
+          role: 'system',
+          content:
+            'You are a precise data extraction engine. Always return pure JSON.',
+        },
+        { role: 'user', content: prompt },
+      ],
+    });
+
+    let raw = response.choices[0].message.content;
+    if (!raw) {
+      return { error: 'No response content', raw: null };
+    }
+
+    // Fix formatting issues if AI returns code blocks
+    raw = raw.replace(/```json|```/g, '');
+
+    try {
+      return JSON.parse(raw);
+    } catch (err) {
+      return {
+        error: 'Failed to parse JSON',
+        raw,
+      };
+    }
+  }
 }

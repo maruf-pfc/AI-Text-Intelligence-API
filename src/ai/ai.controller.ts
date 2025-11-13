@@ -9,4 +9,9 @@ export class AiController {
   async summarize(@Body() body: { text: string }) {
     return this.aiService.summarize(body.text);
   }
+
+  @Post('extract')
+  async extract(@Body() body: { text: string; fields: string[] }) {
+    return this.aiService.extract(body.text, body.fields);
+  }
 }
