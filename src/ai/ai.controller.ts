@@ -24,4 +24,9 @@ export class AiController {
   async translate(@Body() body: { text: string; language: string }) {
     return this.aiService.translate(body.text, body.language);
   }
+
+  @Post('tone')
+  async tone(@Body() body: { text: string; tone: string }) {
+    return this.aiService.tone(body.text, body.tone);
+  }
 }
