@@ -20,3 +20,7 @@ A NestJS backend with the following endpoints:
 - `/ai/tone` — rewrite tone (professional / friendly)
 
 This will be your foundation for everything else.
+
+## Grok API Key
+
+- [Generate Key](https://console.groq.com/keys)
