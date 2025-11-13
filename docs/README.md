@@ -13,10 +13,10 @@
 
 A NestJS backend with the following endpoints:
 
-✔ `/ai/summarize` — summarize long text
-✔ `/ai/classify` — classify text
-✔ `/ai/extract` — extract JSON fields from text
-✔ `/ai/translate` — translate text
-✔ `/ai/tone` — rewrite tone (professional / friendly)
+- `/ai/summarize` — summarize long text
+- `/ai/classify` — classify text
+- `/ai/extract` — extract JSON fields from text
+- `/ai/translate` — translate text
+- `/ai/tone` — rewrite tone (professional / friendly)
 
 This will be your foundation for everything else.
