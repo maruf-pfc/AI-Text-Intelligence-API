@@ -118,4 +118,42 @@ Return ONLY JSON with this shape:
       };
     }
   }
+
+  async translate(text: string, language: string) {
+    const prompt = `
+Translate the following text into ${language}.
+
+Text:
+${text}
+
+Return ONLY JSON like:
+{
+  "translated": "..."
+}
+  `;
+
+    const response = await this.client.chat.completions.create({
+      model: 'llama-3.1-8b-instant',
+      messages: [
+        {
+          role: 'system',
+          content: 'You are a translation engine. Always return JSON.',
+        },
+        { role: 'user', content: prompt },
+      ],
+    });
+
+    let raw = response.choices[0].message.content;
+    if (!raw) {
+      return { error: 'No response content', raw: null };
+    }
+
+    raw = raw.replace(/```json|```/g, '');
+
+    try {
+      return JSON.parse(raw);
+    } catch (err) {
+      return { error: 'Failed to parse JSON', raw };
+    }
+  }
 }

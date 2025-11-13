@@ -19,4 +19,9 @@ export class AiController {
   async classify(@Body() body: { text: string; labels: string[] }) {
     return this.aiService.classify(body.text, body.labels);
   }
+
+  @Post('translate')
+  async translate(@Body() body: { text: string; language: string }) {
+    return this.aiService.translate(body.text, body.language);
+  }
 }
