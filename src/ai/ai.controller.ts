@@ -14,4 +14,9 @@ export class AiController {
   async extract(@Body() body: { text: string; fields: string[] }) {
     return this.aiService.extract(body.text, body.fields);
   }
+
+  @Post('classify')
+  async classify(@Body() body: { text: string; labels: string[] }) {
+    return this.aiService.classify(body.text, body.labels);
+  }
 }

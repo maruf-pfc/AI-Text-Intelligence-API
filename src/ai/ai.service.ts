@@ -75,4 +75,47 @@ Return ONLY valid JSON with this exact shape:
       };
     }
   }
+
+  async classify(text: string, labels: string[]) {
+    const prompt = `
+Classify the text into one of these labels:
+${labels.join(', ')}
+
+Text:
+${text}
+
+Return ONLY JSON with this shape:
+{
+  "label": "chosen_label",
+  "confidence": "0.x"
+}
+  `;
+
+    const response = await this.client.chat.completions.create({
+      model: 'llama-3.1-8b-instant',
+      messages: [
+        {
+          role: 'system',
+          content: 'You are a classification engine. Return only JSON.',
+        },
+        { role: 'user', content: prompt },
+      ],
+    });
+
+    let raw = response.choices[0].message.content;
+    if (!raw) {
+      return { error: 'No response content', raw: null };
+    }
+
+    raw = raw.replace(/```json|```/g, '');
+
+    try {
+      return JSON.parse(raw);
+    } catch (error) {
+      return {
+        error: 'Failed to parse JSON',
+        raw,
+      };
+    }
+  }
 }
