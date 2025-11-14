@@ -1,0 +1,185 @@
+{
+  "yaakVersion": "2025.8.2",
+  "yaakSchema": 4,
+  "timestamp": "2025-11-13T16:56:38.429473715",
+  "resources": {
+    "workspaces": [
+      {
+        "model": "workspace",
+        "id": "wk_VqWMMPDAZf",
+        "createdAt": "2025-11-13T14:48:20.952006370",
+        "updatedAt": "2025-11-13T14:48:20.952006941",
+        "authentication": {},
+        "authenticationType": null,
+        "description": "",
+        "headers": [],
+        "name": "Yaak",
+        "encryptionKeyChallenge": null,
+        "settingValidateCertificates": true,
+        "settingFollowRedirects": true,
+        "settingRequestTimeout": 0
+      }
+    ],
+    "environments": [],
+    "folders": [
+      {
+        "model": "folder",
+        "id": "fl_RyY3AmpKzw",
+        "createdAt": "2025-11-13T14:48:57.090092680",
+        "updatedAt": "2025-11-13T14:48:57.090094123",
+        "workspaceId": "wk_VqWMMPDAZf",
+        "folderId": null,
+        "authentication": {},
+        "authenticationType": null,
+        "description": "",
+        "headers": [],
+        "name": "ai-text-intelligence",
+        "sortPriority": -1763045337087.0
+      }
+    ],
+    "httpRequests": [
+      {
+        "model": "http_request",
+        "id": "rq_6sLqXGAHgr",
+        "createdAt": "2025-11-13T16:43:02.785471856",
+        "updatedAt": "2025-11-13T16:43:56.414651340",
+        "workspaceId": "wk_VqWMMPDAZf",
+        "folderId": "fl_RyY3AmpKzw",
+        "authentication": {},
+        "authenticationType": null,
+        "body": {
+          "text": "{\n  \"text\": \"Your delivery was late and I'm very disappointed.\",\n  \"tone\": \"professional\"\n}\n"
+        },
+        "bodyType": "application/json",
+        "description": "",
+        "headers": [
+          {
+            "enabled": true,
+            "name": "Content-Type",
+            "value": "application/json",
+            "id": "3BKUm0zzEW"
+          }
+        ],
+        "method": "POST",
+        "name": "tone",
+        "sortPriority": -1763045417295.996,
+        "url": "http://localhost:3333/ai/tone",
+        "urlParameters": []
+      },
+      {
+        "model": "http_request",
+        "id": "rq_R6gMSmX7Tv",
+        "createdAt": "2025-11-13T16:33:55.564630062",
+        "updatedAt": "2025-11-13T16:36:58.600097933",
+        "workspaceId": "wk_VqWMMPDAZf",
+        "folderId": "fl_RyY3AmpKzw",
+        "authentication": {},
+        "authenticationType": null,
+        "body": {
+          "text": "{\n  \"text\": \"NestJS is a scalable backend framework.\",\n  \"language\": \"Bangla\"\n}\n"
+        },
+        "bodyType": "application/json",
+        "description": "",
+        "headers": [
+          {
+            "enabled": true,
+            "name": "Content-Type",
+            "value": "application/json",
+            "id": "3BKUm0zzEW"
+          }
+        ],
+        "method": "POST",
+        "name": "translate",
+        "sortPriority": -1763045417295.997,
+        "url": "http://localhost:3333/ai/translate",
+        "urlParameters": []
+      },
+      {
+        "model": "http_request",
+        "id": "rq_HM2EjmLk3z",
+        "createdAt": "2025-11-13T16:11:11.364737969",
+        "updatedAt": "2025-11-13T16:11:22.100964343",
+        "workspaceId": "wk_VqWMMPDAZf",
+        "folderId": "fl_RyY3AmpKzw",
+        "authentication": {},
+        "authenticationType": null,
+        "body": {
+          "text": "{\n  \"text\": \"I hate your service. I want a refund!\",\n  \"labels\": [\"positive\", \"negative\", \"neutral\"]\n}\n"
+        },
+        "bodyType": "application/json",
+        "description": "",
+        "headers": [
+          {
+            "enabled": true,
+            "name": "Content-Type",
+            "value": "application/json",
+            "id": "3BKUm0zzEW"
+          }
+        ],
+        "method": "POST",
+        "name": "classify",
+        "sortPriority": -1763045417295.998,
+        "url": "http://localhost:3333/ai/classify",
+        "urlParameters": []
+      },
+      {
+        "model": "http_request",
+        "id": "rq_PsZ2iohe3L",
+        "createdAt": "2025-11-13T15:54:26.415312814",
+        "updatedAt": "2025-11-13T15:54:36.466365853",
+        "workspaceId": "wk_VqWMMPDAZf",
+        "folderId": "fl_RyY3AmpKzw",
+        "authentication": {},
+        "authenticationType": null,
+        "body": {
+          "text": "{\n  \"text\": \"The product is an iPhone 15, price is 120000 BDT, seller is Rahim Electronics.\",\n  \"fields\": [\"product\", \"price\", \"seller\"]\n}\n"
+        },
+        "bodyType": "application/json",
+        "description": "",
+        "headers": [
+          {
+            "enabled": true,
+            "name": "Content-Type",
+            "value": "application/json",
+            "id": "3BKUm0zzEW"
+          }
+        ],
+        "method": "POST",
+        "name": "extract",
+        "sortPriority": -1763045417295.999,
+        "url": "http://localhost:3333/ai/extract",
+        "urlParameters": []
+      },
+      {
+        "model": "http_request",
+        "id": "rq_oVsACxgN8Q",
+        "createdAt": "2025-11-13T14:50:17.301843145",
+        "updatedAt": "2025-11-13T15:54:22.967389585",
+        "workspaceId": "wk_VqWMMPDAZf",
+        "folderId": "fl_RyY3AmpKzw",
+        "authentication": {},
+        "authenticationType": null,
+        "body": {
+          "text": "{\n  \"text\": \"Tell me the benifits of using Nestjs\"\n}\n"
+        },
+        "bodyType": "application/json",
+        "description": "",
+        "headers": [
+          {
+            "enabled": true,
+            "name": "Content-Type",
+            "value": "application/json",
+            "id": "3BKUm0zzEW"
+          }
+        ],
+        "method": "POST",
+        "name": "summarize",
+        "sortPriority": -1763045417296.0,
+        "url": "http://localhost:3333/ai/summarize",
+        "urlParameters": []
+      }
+    ],
+    "grpcRequests": [],
+    "websocketRequests": []
+  }
+}
