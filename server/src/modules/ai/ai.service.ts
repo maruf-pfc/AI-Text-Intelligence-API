@@ -24,6 +24,34 @@ export class AiService {
     }
   }
 
+  private async retryLLMRequest(messages: any[], retries = 3): Promise<string> {
+    let lastError: unknown = null;
+
+    for (let attempt = 1; attempt <= retries; attempt++) {
+      try {
+        const response = await this.client.chat.completions.create({
+          model: 'llama-3.1-8b-instant',
+          messages,
+        });
+
+        const raw = response.choices[0].message.content;
+
+        if (!raw) throw new Error('Empty response');
+
+        return raw.replace(/```json|```/g, '').trim();
+      } catch (error) {
+        lastError = error;
+        console.log(`LLM Retry Attempt ${attempt} Failed`);
+      }
+    }
+
+    throw new Error(
+      `LLM failed after ${retries} attempts: ${
+        lastError instanceof Error ? lastError.message : String(lastError)
+      }`,
+    );
+  }
+
   // ---------------------------
   // SUMMARIZE
   // ---------------------------
@@ -66,19 +94,16 @@ Return ONLY valid JSON with this exact shape:
 }
   `;
 
-    const response = await this.client.chat.completions.create({
-      model: 'llama-3.1-8b-instant',
-      messages: [
-        {
-          role: 'system',
-          content:
-            'You are a precise data extraction engine. Always return pure JSON.',
-        },
-        { role: 'user', content: prompt },
-      ],
-    });
+    const messages = [
+      {
+        role: 'system',
+        content:
+          'You are a precise data extraction engine. Always return pure JSON.',
+      },
+      { role: 'user', content: prompt },
+    ];
 
-    const raw = this.ensureContent(response.choices[0].message.content);
+    const raw = await this.retryLLMRequest(messages);
     return this.parseJson(raw);
   }
 
