@@ -1,26 +1,97 @@
-# AI Text Intelligence API
+# Project Notes (AI Text Intelligence)
 
-## I will learn
+## 1. Architecture Philosophy
 
-- How to structure NestJS for AI
-- How to call an LLM API
-- How to design a clean AI module
-- How to handle prompts
-- How to return structured responses
-- How to build a real API endpoint
+The project follows a clean, modular structure:
 
-## I Will Build
+- `modules/ai` → isolated AI features
+- `common/*` → reusable global utilities
+- `config/*` → environment, provider configs
+- `main.ts` → global pipes, filters, interceptors
 
-A NestJS backend with the following endpoints:
+Separation ensures scalability and production readiness.
 
-- `/ai/summarize` — summarize long text
-- `/ai/classify` — classify text
-- `/ai/extract` — extract JSON fields from text
-- `/ai/translate` — translate text
-- `/ai/tone` — rewrite tone (professional / friendly)
+## 2. Request Flow
 
-This will be your foundation for everything else.
+```txt
+Client → API Key Middleware → Logging Middleware
+→ Validation Pipe → Controller
+→ AiService → tryModels()
+→ Groq API → ResponseInterceptor
+→ Client
+```
 
-## Grok API Key
+## 3. Error Handling Strategy
 
-- [Generate Key](https://console.groq.com/keys)
+Handled by:
+
+- DTO validation errors
+- LLM invalid JSON → `BadRequestException`
+- API key errors → `UnauthorizedException`
+- Unknown errors → `500` via Global Exception Filter
+- All formatted into:
+
+```json
+{
+  "status": "error",
+  "message": "...",
+  "path": "...",
+  "timestamp": "..."
+}
+```
+
+## 4. Response Formatting
+
+Every successful response returns:
+
+```json
+{
+    success: true,
+    data: {...},
+    path: "/ai/endpoint",
+    timestamp: "..."
+}
+```
+
+## 5. Logging Strategy
+
+LoggingMiddleware logs:
+
+- Method
+- URL
+- Status code
+- Execution time
+- Timestamp
+- Masked API key
+
+## 6. AI Reliability Layer
+
+### `tryModels()`
+
+- Tries multiple models in order
+- Each model → tries 3 attempts
+- Fallback order (Groq supported):
+
+```txt
+llama-3.1-8b-instant
+mixtral-8x7b-32768
+gemma-7b-it
+llama3-70b-8192
+```
+
+### Why?
+
+- Groq sometimes rate-limits
+- Ensures API NEVER fails for users
+- Enterprise reliability
+
+## 7. DTOs
+
+All inputs validated with:
+
+```txt
+class-validator
+class-transformer
+```
+
+Prevents malformed inputs before calling AI.
