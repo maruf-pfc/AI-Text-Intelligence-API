@@ -7,6 +7,6 @@ export default function AiPageRedirect() {
   const router = useRouter();
 
   useEffect(() => {
-    router.push("/ai/summarize");
+    router.push("/ai");
   }, [router]);
 }

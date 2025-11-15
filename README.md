@@ -1,212 +1,119 @@
+# AI Text Intelligence — Fullstack LLM Platform
 
+Modern AI-powered text intelligence system built using **NestJS**, **Next.js 16**, **GROQ LLM**, **ShadCN**, and **TailwindCSS**.
 
-# 📘 API Documentation (Swagger)
+This project includes:
 
-Swagger UI is available at:
+- 🔥 **AI Backend API** (Summarize, Extract, Classify, Translate, Tone Rewrite)
+- ⚡ **Multi-Model Fallback Engine** (llama-3.1 → mixtral → gemma → llama3-70b)
+- 🔒 **Secure API Key Middleware**
+- 📄 **Swagger API Documentation**
+- ⚙ **Rate Limiting (Throttler)**
+- 🎨 **Frontend Client UI** with Shadcn + Tailwind
+- 🐳 **Docker Support (client + server + compose)**
 
-👉 **[http://localhost:3334/api](http://localhost:3334/api)**
+---
 
-To enable Swagger, install:
+## 📁 Project Structure
 
-```bash
-pnpm add @nestjs/swagger swagger-ui-express
-```
-
-Then update `main.ts`:
-
-```ts
-import { SwaggerModule, DocumentBuilder } from "@nestjs/swagger";
-
-const config = new DocumentBuilder()
-  .setTitle("AI Text Intelligence API")
-  .setDescription("API documentation for AI text tools")
-  .setVersion("1.0")
-  .addBearerAuth()
-  .addApiKey(
-    {
-      type: "apiKey",
-      name: "ai-text-intelligence-api-key",
-      in: "header",
-    },
-    "apiKey"
-  )
-  .build();
-
-const document = SwaggerModule.createDocument(app, config);
-SwaggerModule.setup("api", app, document);
-```
-
-# 📚 API Endpoints
-
-## **POST /ai/summarize**
-
-Summarizes text in 3-4 sentences.
-
-### Request
-
-```json
-{
-  "text": "Some long content..."
-}
-```
-
-### Response
-
-```json
-{
-  "data": {
-    "summary": "..."
-  }
-}
-```
-
-## **POST /ai/extract**
-
-Extracts structured fields.
-
-### Request
-
-```json
-{
-  "text": "Rahim bought an iPhone for 120000 BDT",
-  "fields": ["name", "product", "price"]
-}
-```
-
-### Response
-
-```json
-{
-  "data": {
-    "name": "Rahim",
-    "product": "iPhone",
-    "price": "120000 BDT"
-  }
-}
-```
-
-## **POST /ai/classify**
-
-Classifies text.
-
-### Request
-
-```json
-{
-  "text": "I am very upset",
-  "labels": ["positive", "negative", "neutral"]
-}
-```
-
-### Response
-
-```json
-{
-  "data": {
-    "label": "negative",
-    "confidence": "0.92"
-  }
-}
-```
-
-## **POST /ai/translate**
-
-```json
-{
-  "text": "Hello",
-  "language": "Bangla"
-}
-```
-
-## **POST /ai/tone**
-
-```json
-{
-  "text": "Hey what's up?",
-  "tone": "professional"
-}
-```
-
-# 🧪 Testing
-
-```bash
-pnpm test
-```
-
-Includes:
-
-✔ Unit tests
-✔ Controller tests
-✔ Service tests with Groq mock
-
-# 📝 License
-
-MIT
+```txt
+ai-text-intelligence/
+┣ server/         # NestJS backend API
+┣ client/         # Next.js frontend UI
+┣ docker-compose.yml
+┣ LICENSE
+┗ README.md
 
 ```
 
-# ✅ 3. *LinkedIn Post* — Announcement
+---
 
-Here is a polished LinkedIn post about your completed project:
+## 🚀 Features
 
-### **🚀 Just built a complete AI Text Intelligence Platform (Backend + Frontend) — using NestJS + Next.js + Groq! 🔥**
+### **Backend**
 
-After several days of designing, coding, testing, and refining, I’m excited to share my latest project:
-
-## **🧠 AI Text Intelligence — A full-stack AI-powered text processing suite**
-
-This platform includes:
-
-✨ **Summarizer**
-🕵️ **JSON Extractor (LLM-powered structured data extraction)**
-🏷️ **Sentiment & label classifier**
-🌍 **Translator**
-🎭 **Tone Rewriter**
-
-## **🔧 Tech Stack**
-
-### **Backend — NestJS**
-- NestJS 11
-- Groq LLM API (Llama 3.1 models)
-- Model fallback + retry logic
-- Request validation (DTOs)
+- NestJS modules architecture
+- GROQ SDK integration
+- Fallback LLM model chain
 - Global exception filter
 - Response interceptor
-- API key middleware
-- Full Swagger documentation
-- Jest unit tests + mocks
+- Swagger documentation
+- Rate limiting (30 req/min)
+- API Key protection
+- CORS enabled for frontend
+- DTO validation & pipes
 
-### **Frontend — Next.js 16**
-- App Router
-- TailwindCSS + shadcn/ui
+### **Frontend**
+
+- Next.js 16 App Router
 - Fully responsive UI
-- API client wrapper
-- Clean route structure for each AI tool
+- ShadCN + TailwindCSS
+- Reusable API client
+- Pages for all tools (summarize, extract, classify...)
+- Loading states + error boundaries
 
-## **🔥 Key Features I Learned & Implemented**
-- Production-grade API architecture
-- Robust error handling
-- Smart fallback models (Llama → Mixtral → Gemma → Llama3-70B)
-- Secure API key flow between frontend & backend
-- Custom middleware + global response formatting
-- Next.js route-based UI tool pages
+---
 
-## **🎯 Goal**
+# 🐳 Docker Setup
 
-This project helped me master:
+Run full system:
 
-- AI API integration
-- Clean backend architecture
-- Building reusable UI components
-- Crafting a full-stack developer-level AI tool
-
-If you want the GitHub repo, documentation, or want me to walk you through the architecture — feel free to ask! 😊
-
-#AI #NestJS #NextJS #Groq #FullStackDevelopment #LLM #OpenSource #WebDevelopment
-
-If you'd like:
-✅ GitHub repo template
-✅ Preview images for LinkedIn
-✅ Project logo
-Just ask!
+```bash
+docker compose up --build
 ```
+
+Frontend → [http://localhost:3333](http://localhost:3333)
+Backend → [http://localhost:3334/api](http://localhost:3334/api) (swagger)
+
+---
+
+## 🔑 Environment Variables
+
+### **Server (.env)**
+
+```
+GROQ_API_KEY=xxxx
+AI_API_KEY=xxxx
+PORT=3334
+```
+
+### **Client (.env.local)**
+
+```
+NEXT_PUBLIC_API_URL=http://localhost:3334
+NEXT_PUBLIC_AI_API_KEY=xxxx
+```
+
+---
+
+## 📦 Production Build
+
+### **Server**
+
+```bash
+pnpm --filter server build
+pnpm --filter server start:prod
+```
+
+### **Client**
+
+```bash
+pnpm --filter client build
+pnpm --filter client start
+```
+
+---
+
+## 📘 API Documentation (Swagger)
+
+Once server is running:
+
+📄 **Swagger UI:**
+👉 [http://localhost:3334/api](http://localhost:3334/api)
+
+---
+
+## 🤝 Author
+
+**Md. Maruf Sarker**
+Software Engineer • Fullstack Developer
