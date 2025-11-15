@@ -1,9 +1,15 @@
-import { Module } from '@nestjs/common';
-import { AiService } from './ai.service';
+import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
 import { AiController } from './ai.controller';
+import { AiService } from './ai.service';
+import { ApiKeyMiddleware } from '../../common/middleware/api-key.middleware';
 
 @Module({
+  controllers: [AiController],
   providers: [AiService],
-  controllers: [AiController]
 })
-export class AiModule {}
+
+export class AiModule implements NestModule {
+  configure(consumer: MiddlewareConsumer) {
+    consumer.apply(ApiKeyMiddleware).forRoutes(AiController);
+  }
+}
