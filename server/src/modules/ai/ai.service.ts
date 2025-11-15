@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
 import Groq from 'groq-sdk';
 
 @Injectable()
@@ -9,6 +9,24 @@ export class AiService {
     this.client = new Groq({ apiKey: process.env.GROQ_API_KEY });
   }
 
+  private ensureContent(raw: string | null | undefined) {
+    if (!raw) {
+      throw new BadRequestException('Empty response from LLM');
+    }
+    return raw.replace(/```json|```/g, '').trim();
+  }
+
+  private parseJson(raw: string) {
+    try {
+      return JSON.parse(raw);
+    } catch (_) {
+      throw new BadRequestException('Invalid JSON returned by LLM');
+    }
+  }
+
+  // ---------------------------
+  // SUMMARIZE
+  // ---------------------------
   async summarize(text: string) {
     const prompt = `
     Summarize the following text in 3-4 sentences:
@@ -24,11 +42,13 @@ export class AiService {
       ],
     });
 
-    const summary = response.choices[0].message.content;
-
-    return { summary };
+    const raw = this.ensureContent(response.choices[0].message.content);
+    return { summary: raw };
   }
 
+  // ---------------------------
+  // EXTRACT
+  // ---------------------------
   async extract(text: string, fields: string[]) {
     const prompt = `
 Extract the following fields from the text:
@@ -58,24 +78,13 @@ Return ONLY valid JSON with this exact shape:
       ],
     });
 
-    let raw = response.choices[0].message.content;
-    if (!raw) {
-      return { error: 'No response content', raw: null };
-    }
-
-    // Fix formatting issues if AI returns code blocks
-    raw = raw.replace(/```json|```/g, '');
-
-    try {
-      return JSON.parse(raw);
-    } catch (err) {
-      return {
-        error: 'Failed to parse JSON',
-        raw,
-      };
-    }
+    const raw = this.ensureContent(response.choices[0].message.content);
+    return this.parseJson(raw);
   }
 
+  // ---------------------------
+  // CLASSIFY
+  // ---------------------------
   async classify(text: string, labels: string[]) {
     const prompt = `
 Classify the text into one of these labels:
@@ -102,23 +111,13 @@ Return ONLY JSON with this shape:
       ],
     });
 
-    let raw = response.choices[0].message.content;
-    if (!raw) {
-      return { error: 'No response content', raw: null };
-    }
-
-    raw = raw.replace(/```json|```/g, '');
-
-    try {
-      return JSON.parse(raw);
-    } catch (error) {
-      return {
-        error: 'Failed to parse JSON',
-        raw,
-      };
-    }
+    const raw = this.ensureContent(response.choices[0].message.content);
+    return this.parseJson(raw);
   }
 
+  // ---------------------------
+  // TRANSLATE
+  // ---------------------------
   async translate(text: string, language: string) {
     const prompt = `
 Translate the following text into ${language}.
@@ -143,31 +142,13 @@ Return ONLY JSON like:
       ],
     });
 
-    let raw = response.choices[0].message.content;
-    if (!raw) {
-      return { error: 'No response content', raw: null };
-    }
-
-    raw = raw.replace(/```json|```/g, '');
-
-    try {
-      return JSON.parse(raw);
-    } catch (err) {
-      return { error: 'Failed to parse JSON', raw };
-    }
+    const raw = this.ensureContent(response.choices[0].message.content);
+    return this.parseJson(raw);
   }
 
-  // Common tones:
-
-  // "professional"
-  // "friendly"
-  // "casual"
-  // "aggressive"
-  // "motivational"
-  // "marketing"
-  // "short_form"
-  // "long_form"
-
+  // ---------------------------
+  // TONE REWRITE
+  // ---------------------------
   async tone(text: string, tone: string) {
     const prompt = `
 Rewrite the following text in a ${tone} tone.
@@ -192,20 +173,7 @@ Return ONLY JSON like:
       ],
     });
 
-    let raw = response.choices[0].message.content;
-    if (!raw) {
-      return { error: 'No response content', raw: null };
-    }
-
-    raw = raw.replace(/```json|```/g, '');
-
-    try {
-      return JSON.parse(raw);
-    } catch (err) {
-      return {
-        error: 'Failed to parse JSON',
-        raw,
-      };
-    }
+    const raw = this.ensureContent(response.choices[0].message.content);
+    return this.parseJson(raw);
   }
 }
