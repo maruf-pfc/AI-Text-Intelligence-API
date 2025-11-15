@@ -1,9 +1,12 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
-  return (
-    <main className="text-center flex flex-row items-center justify-center h-screen">
-      <h1>Hello World!</h1>
-    </main>
-  );
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
+
+export default function AiPageRedirect() {
+  const router = useRouter();
+
+  useEffect(() => {
+    router.push("/ai/summarize");
+  }, [router]);
 }

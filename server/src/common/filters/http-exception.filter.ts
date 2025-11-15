@@ -5,6 +5,7 @@ import {
   HttpException,
   HttpStatus,
 } from '@nestjs/common';
+import { ThrottlerException } from '@nestjs/throttler';
 
 @Catch()
 export class GlobalExceptionFilter implements ExceptionFilter {
@@ -13,30 +14,39 @@ export class GlobalExceptionFilter implements ExceptionFilter {
     const res = ctx.getResponse();
     const req = ctx.getRequest();
 
-    // If it's a nest HttpException, extract it
-    const status =
-      exception instanceof HttpException
-        ? exception.getStatus()
-        : HttpStatus.INTERNAL_SERVER_ERROR;
+    let status = HttpStatus.INTERNAL_SERVER_ERROR;
+    let message: any = 'Internal server error';
 
-    const message =
-      exception instanceof HttpException
-        ? exception.getResponse()
-        : 'Internal Server Error';
+    // 1️⃣ If Nest HttpException
+    if (exception instanceof HttpException) {
+      status = exception.getStatus();
+      const res = exception.getResponse();
 
-    // Clean up message
-    const cleanedMessage =
-      typeof message === 'string'
-        ? message
-        : typeof message === 'object' &&
-            message !== null &&
-            'message' in message
-          ? message.message
-          : 'Unexpected error occured';
+      message =
+        typeof res === 'string'
+          ? res
+          : res['message'] || res['error'] || res;
+    }
+
+    // 2️⃣ Throttler rate limit exception
+    else if (exception instanceof ThrottlerException) {
+      status = 429;
+      message = 'Too many requests — slow down!';
+    }
+
+    // 3️⃣ Unknown error (fallback)
+    else {
+      message = exception?.message || 'Unexpected error occurred';
+    }
+
+    // Handle ValidationPipe errors: message may be array
+    if (Array.isArray(message)) {
+      message = message.join(', ');
+    }
 
     res.status(status).json({
       status: 'error',
-      message: cleanedMessage,
+      message,
       path: req.url,
       timestamp: new Date().toISOString(),
     });

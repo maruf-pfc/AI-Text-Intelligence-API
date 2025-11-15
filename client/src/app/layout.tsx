@@ -14,7 +14,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "AI Text Intelligence",
-  description: "AI Text Intelligence App",
+  description: "AI Text Intelligence Tools",
 };
 
 export default function RootLayout({
@@ -27,7 +27,9 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
-        {children}
+        <main className="flex min-h-screen bg-gray-50 dark:bg-gray-900">
+          <main className="flex-1 p-6">{children}</main>
+        </main>
       </body>
     </html>
   );

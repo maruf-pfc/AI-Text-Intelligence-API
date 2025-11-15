@@ -5,7 +5,10 @@ import { ExtractDto } from './dto/extract.dto';
 import { ClassifyDto } from './dto/classify.dto';
 import { TranslateDto } from './dto/translate.dto';
 import { ToneDto } from './dto/tone.dto';
+import { ApiSecurity, ApiTags } from '@nestjs/swagger';
 
+@ApiTags('AI Tools')
+@ApiSecurity('apiKey')
 @Controller('ai')
 export class AiController {
   constructor(private readonly aiService: AiService) {}

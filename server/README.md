@@ -102,9 +102,5 @@ pnpm run start:dev
 Server runs at:
 
 ```txt
-http://localhost:3333
+http://localhost:3334
 ```
-
-## 🧠 Notes
-
-See [docs/README.md](../docs/README.md) for all internal concepts, architecture notes, flow charts, and comments.
