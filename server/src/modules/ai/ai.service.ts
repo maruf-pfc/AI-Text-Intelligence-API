@@ -9,10 +9,11 @@ export class AiService {
     this.client = new Groq({ apiKey: process.env.GROQ_API_KEY });
   }
 
+  // ---------------------------
+  // UTILITIES
+  // ---------------------------
   private ensureContent(raw: string | null | undefined) {
-    if (!raw) {
-      throw new BadRequestException('Empty response from LLM');
-    }
+    if (!raw) throw new BadRequestException('Empty response from LLM');
     return raw.replace(/```json|```/g, '').trim();
   }
 
@@ -35,7 +36,6 @@ export class AiService {
         });
 
         const raw = response.choices[0].message.content;
-
         if (!raw) throw new Error('Empty response');
 
         return raw.replace(/```json|```/g, '').trim();
@@ -52,26 +52,72 @@ export class AiService {
     );
   }
 
+  private async tryModels(
+    messages: any[],
+    models: string[],
+    retries = 3,
+  ): Promise<string> {
+    let lastError: unknown = null;
+
+    for (const model of models) {
+      console.log(`Attempting model: ${model}`);
+
+      for (let attempt = 1; attempt <= retries; attempt++) {
+        try {
+          const response = await this.client.chat.completions.create({
+            model,
+            messages,
+          });
+
+          const raw = response.choices[0].message.content;
+          if (!raw) throw new Error('Empty response');
+
+          return raw.replace(/```json|```/g, '').trim();
+        } catch (error) {
+          lastError = error;
+          console.log(`Model ${model}, Attempt ${attempt} Failed`);
+        }
+      }
+
+      console.log(`Model ${model} failed. Trying next model...`);
+    }
+
+    throw new Error(
+      `All models failed (${models.join(', ')}): ${
+        lastError instanceof Error ? lastError.message : String(lastError)
+      }`,
+    );
+  }
+
+  // Fallback model list used in every endpoint
+  private readonly fallbackModels = [
+    'llama-3.1-8b-instant', // Primary
+    'mixtral-8x7b-32768', // Fallback 1
+    'gemma-7b-it', // Fallback 2
+    'llama3-70b-8192', // Fallback 3 (strong model)
+  ];
+
   // ---------------------------
-  // SUMMARIZE
+  // SUMMARIZE (fallback-enabled)
   // ---------------------------
   async summarize(text: string) {
     const prompt = `
-    Summarize the following text in 3-4 sentences:
-    ---
-    ${text}
+Summarize the following text in 3-4 sentences:
+---
+${text}
     `;
 
-    const response = await this.client.chat.completions.create({
-      model: 'llama-3.1-8b-instant',
-      messages: [
-        { role: 'system', content: 'You are an expert summarizer.' },
-        { role: 'user', content: prompt },
-      ],
-    });
+    const messages = [
+      {
+        role: 'system',
+        content: 'You are an expert summarizer. Return only JSON if asked.',
+      },
+      { role: 'user', content: prompt },
+    ];
 
-    const raw = this.ensureContent(response.choices[0].message.content);
-    return { summary: raw };
+    const raw = await this.tryModels(messages, this.fallbackModels);
+    const cleaned = this.ensureContent(raw);
+    return { summary: cleaned };
   }
 
   // ---------------------------
@@ -86,24 +132,23 @@ Fields: ${fields.join(', ')}
 Text:
 ${text}
 
-Return ONLY valid JSON with this exact shape:
+Return ONLY valid JSON:
 {
   "data": {
     "${fields.join('": "", "')}"
   }
 }
-  `;
+    `;
 
     const messages = [
       {
         role: 'system',
-        content:
-          'You are a precise data extraction engine. Always return pure JSON.',
+        content: 'You extract JSON precisely. Return pure JSON only.',
       },
       { role: 'user', content: prompt },
     ];
 
-    const raw = await this.retryLLMRequest(messages);
+    const raw = await this.tryModels(messages, this.fallbackModels);
     return this.parseJson(raw);
   }
 
@@ -118,26 +163,24 @@ ${labels.join(', ')}
 Text:
 ${text}
 
-Return ONLY JSON with this shape:
+Return ONLY JSON:
 {
   "label": "chosen_label",
   "confidence": "0.x"
 }
-  `;
+    `;
 
-    const response = await this.client.chat.completions.create({
-      model: 'llama-3.1-8b-instant',
-      messages: [
-        {
-          role: 'system',
-          content: 'You are a classification engine. Return only JSON.',
-        },
-        { role: 'user', content: prompt },
-      ],
-    });
+    const messages = [
+      {
+        role: 'system',
+        content: 'You classify text with high accuracy. Return JSON only.',
+      },
+      { role: 'user', content: prompt },
+    ];
 
-    const raw = this.ensureContent(response.choices[0].message.content);
-    return this.parseJson(raw);
+    const raw = await this.tryModels(messages, this.fallbackModels);
+    const cleaned = this.ensureContent(raw);
+    return this.parseJson(cleaned);
   }
 
   // ---------------------------
@@ -146,29 +189,25 @@ Return ONLY JSON with this shape:
   async translate(text: string, language: string) {
     const prompt = `
 Translate the following text into ${language}.
+Text: ${text}
 
-Text:
-${text}
-
-Return ONLY JSON like:
+Return ONLY JSON:
 {
   "translated": "..."
 }
-  `;
+    `;
 
-    const response = await this.client.chat.completions.create({
-      model: 'llama-3.1-8b-instant',
-      messages: [
-        {
-          role: 'system',
-          content: 'You are a translation engine. Always return JSON.',
-        },
-        { role: 'user', content: prompt },
-      ],
-    });
+    const messages = [
+      {
+        role: 'system',
+        content: 'You translate text accurately. Return JSON only.',
+      },
+      { role: 'user', content: prompt },
+    ];
 
-    const raw = this.ensureContent(response.choices[0].message.content);
-    return this.parseJson(raw);
+    const raw = await this.tryModels(messages, this.fallbackModels);
+    const cleaned = this.ensureContent(raw);
+    return this.parseJson(cleaned);
   }
 
   // ---------------------------
@@ -176,29 +215,26 @@ Return ONLY JSON like:
   // ---------------------------
   async tone(text: string, tone: string) {
     const prompt = `
-Rewrite the following text in a ${tone} tone.
+Rewrite this text in a ${tone} tone:
 
-Text:
 ${text}
 
-Return ONLY JSON like:
+Return ONLY JSON:
 {
   "rewritten": "..."
 }
-  `;
+    `;
 
-    const response = await this.client.chat.completions.create({
-      model: 'llama-3.1-8b-instant',
-      messages: [
-        {
-          role: 'system',
-          content: 'You are a tone rewriting engine. Always return JSON.',
-        },
-        { role: 'user', content: prompt },
-      ],
-    });
+    const messages = [
+      {
+        role: 'system',
+        content: 'You rewrite tone precisely. Return JSON only.',
+      },
+      { role: 'user', content: prompt },
+    ];
 
-    const raw = this.ensureContent(response.choices[0].message.content);
-    return this.parseJson(raw);
+    const raw = await this.tryModels(messages, this.fallbackModels);
+    const cleaned = this.ensureContent(raw);
+    return this.parseJson(cleaned);
   }
 }
